@@ -4,6 +4,7 @@ import morgan from 'morgan'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import productRoutes from './routes/productRoutes.js'
+import { pool } from './config/db.js'
 
 dotenv.config()
 
@@ -19,7 +20,27 @@ app.get("/", (req, res)=>{
 })
 
 app.use("/api/products", productRoutes)
+async function initDB() {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS products (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        image VARCHAR(255) NOT NULL,
+        price DECIMAL(10,2) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `)
+    console.log('Connected and table created.')
+  } catch (error) {
+    console.error('Error connecting to the PostgreSQL database.', error)
+  }
+}
 
-app.listen(PORT, ()=>{
-    console.log('server runs on port ' + PORT)
-})
+
+initDB().then(() => {
+    app.listen(PORT, ()=>{
+        console.log('server runs on port ' + PORT)
+    });
+});
