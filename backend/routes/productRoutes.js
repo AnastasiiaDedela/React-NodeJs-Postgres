@@ -1,8 +1,8 @@
 import express from 'express';
-import { createProduct, deleteProduct, getProducts } from '../conrtollers/productController.js';
+import { createProduct, deleteProduct, getProduct, getProducts, updateProduct } from '../conrtollers/productController.js';
 const router = express.Router();
 
-router.get('/', getAProducts);
+router.get('/', getProducts);
 router.get('/:id', getProduct);
 router.post('/', createProduct);
 router.put('/:id', updateProduct);
