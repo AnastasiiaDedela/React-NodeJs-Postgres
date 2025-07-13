@@ -20,12 +20,13 @@ export const createProduct = async (req, res) => {
         return res.status(400).json({success: false, message: 'Missing required fields'})
     }
     try{
-        const newProduct = await pool.query(`
-            INSERT INTO products (name, price, image) 
-            VALUES (${name}, ${price}, ${image})
+        const newProduct = await pool.query(
+           `INSERT INTO products (name, price, image)
+            VALUES ($1, $2, $3)
             RETURNING *
-            `
-        )
+            `,
+             [name, price, image]
+        );
         console.log('Product created successfully.')
         res.status(200).json({success: true, data: newProduct.rows[0]})
     }catch (error) {
@@ -38,12 +39,17 @@ export const getProduct = async(req, res) => {
     const {id} = req.params
 
     try{
-        const product = await pool.query(`
-            SELECT * FROM products
-            WHERE id=${id} 
-        `)
-        console.log('productById: ', product)
-        res.status(200).json({success: true, data: product[0]})
+        const result = await pool.query(
+            `SELECT * FROM products WHERE id = $1`,
+            [id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Product not found' });
+        }
+
+        console.log('productById: ', result.rows[0])
+        res.status(200).json({success: true, data: result.rows[0]})
 
     }catch (error) {
         console.error('Error creating product.', error)
@@ -58,10 +64,12 @@ export const updateProduct = async(req, res) =>{
     try{
         const updatedProduct = await pool.query(`
             UPDATE products
-            SET name=${name}, price=${price}, image=${image}
-            WHERE id=${id}
+            SET name=$1, price=$2, image=$3
+            WHERE id=$4
             RETURNING *
-        `)
+        `,
+        [name, price, image,id]
+    )
 
         if(updatedProduct.length === 0){
             return res.status(404).json({
@@ -71,7 +79,7 @@ export const updateProduct = async(req, res) =>{
         }
 
         console.log('product updated successfully')
-        res.status(200).json({success: true, data: updatedProduct[0]})
+        res.status(200).json({success: true, data: updatedProduct.rows[0]})
     }catch(error){
         console.error('Error updating product.', error)
         res.status(500).json({success: false, message: error.message})
@@ -83,11 +91,12 @@ export const updateProduct = async(req, res) =>{
 export const deleteProduct = async(req, res) => {
     const {id} = req.params
     try{
-        const deletedproduct = await pool.query(`
+        const deletedProduct = await pool.query(`
             DELETE FROM products
-            WHERE id=${id}
+            WHERE id=$1
             RETURNING * 
-        `)
+        `,
+        [id])
         if(deletedProduct.length === 0){
             return res.status(404).json({
                 success: false,
@@ -95,7 +104,7 @@ export const deleteProduct = async(req, res) => {
             })
         }
         console.log('product deletd successfully')
-        res.status(200).json({success: true, data: deletedproduct[0]})
+        res.status(200).json({success: true, data: deletedProduct.rows[0]})
 
     }catch (error) {
         console.error('Error deleting product.', error)
