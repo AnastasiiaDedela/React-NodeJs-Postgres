@@ -34,8 +34,71 @@ export const createProduct = async (req, res) => {
     }
 }
 
-export const deleteProduct = (req, res) => {res.send('delete product')}
+export const getProduct = async(req, res) => {
+    const {id} = req.params
 
-export const updateProduct = (req, res) => {res.send('update product')}
+    try{
+        const product = await pool.query(`
+            SELECT * FROM products
+            WHERE id=${id} 
+        `)
+        console.log('productById: ', product)
+        res.status(200).json({success: true, data: product[0]})
 
-export const getProduct = (req, res) => {res.send('get product by id')}
+    }catch (error) {
+        console.error('Error creating product.', error)
+        res.status(500).json({success: false, message: error.message})
+    }
+}
+
+export const updateProduct = async(req, res) =>{
+    const {id} = req.params
+    const {name, price, image} = req.body;
+
+    try{
+        const updatedProduct = await pool.query(`
+            UPDATE products
+            SET name=${name}, price=${price}, image=${image}
+            WHERE id=${id}
+            RETURNING *
+        `)
+
+        if(updatedProduct.length === 0){
+            return res.status(404).json({
+                success: false,
+                message: "product not found"
+            })
+        }
+
+        console.log('product updated successfully')
+        res.status(200).json({success: true, data: updatedProduct[0]})
+    }catch(error){
+        console.error('Error updating product.', error)
+        res.status(500).json({success: false, message: error.message})
+    }
+}
+
+
+
+export const deleteProduct = async(req, res) => {
+    const {id} = req.params
+    try{
+        const deletedproduct = await pool.query(`
+            DELETE FROM products
+            WHERE id=${id}
+            RETURNING * 
+        `)
+        if(deletedProduct.length === 0){
+            return res.status(404).json({
+                success: false,
+                message: "product not found"
+            })
+        }
+        console.log('product deletd successfully')
+        res.status(200).json({success: true, data: deletedproduct[0]})
+
+    }catch (error) {
+        console.error('Error deleting product.', error)
+        res.status(500).json({success: false, message: error.message})
+    }
+}
