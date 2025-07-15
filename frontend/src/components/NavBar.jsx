@@ -1,5 +1,6 @@
 import { ShoppingBagIcon, ShoppingCartIcon } from 'lucide-react'
 import { Link, useResolvedPath } from 'react-router-dom'
+import ThemeSelector from './ThemeSelector'
 
 function NavBar() {
 
@@ -26,7 +27,7 @@ function NavBar() {
           </div>
         {/*RIGHT SECTION*/}
         <div className='flex items-center gap-4'>
-          <p>ThemeSelector</p>
+          <ThemeSelector />
           {isHomePage && (
             <div className='indicator'>
               <div className="p-2 rounded-full hover:bg-base-200 transition-colors">
