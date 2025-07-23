@@ -7,6 +7,33 @@ export const useProductStore = create((set, get)=>({
     products: [],
     loading: true,
     error: null,
+
+    formData: {
+        name: "",
+        price: "",
+        image: "",
+    },
+
+    setFormData: (formData) => set({formData}),
+    resetForm: ()=>set({formData: {name: "",price: "",image: ""}}),
+
+    addProduct: async(e)=>{
+        e.preventDefault();
+        set({loading: true});
+        try{
+            const {formData} = get()
+            await axios.post(`${BASE_URL}/api/products`, formData)
+            await get().fetchProducts()
+            get().resetForm()
+            toast.success("Product added successfully")
+        }catch(err){
+            console.log("errror in adding product ", err)
+            toast.error("Something went wrong")
+        }finally{
+            set({loading: false});
+        }
+    },
+
     fetchProducts: async()=>{
         set({loading: true})
         try{
@@ -18,7 +45,7 @@ export const useProductStore = create((set, get)=>({
         } finally{
             set({loading: false})
         }
-    },
+    }, 
 
     deleteProduct: async(id)=>{
         set({loading: true})
@@ -35,4 +62,5 @@ export const useProductStore = create((set, get)=>({
         }
         
     }
+
 }))
