@@ -25,6 +25,7 @@ export const useProductStore = create((set, get)=>({
             await axios.post(`${BASE_URL}/api/products`, formData)
             await get().fetchProducts()
             get().resetForm()
+            document.getElementById("add_product_modal").close()
             toast.success("Product added successfully")
         }catch(err){
             console.log("errror in adding product ", err)
