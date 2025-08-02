@@ -7,6 +7,7 @@ export const useProductStore = create((set, get)=>({
     products: [],
     loading: true,
     error: null,
+    currentProduct: null,
 
     formData: {
         name: "",
@@ -62,6 +63,39 @@ export const useProductStore = create((set, get)=>({
             set({loading: false})
         }
         
+    },
+
+    updateProduct: async(id)=>{
+        set({loading:true})
+        try{
+            const {formData} = get();
+            const response = await axios.put(`${BASE_URL}/product/${id}`, formData)
+            set({currentProduct: response.data.data})
+            toast.success("Product updated successfully")
+        }catch(err){
+            console.log("Error updating product", err)
+            toast.error("Something went wrong")
+        }finally{
+            set({loading:false})
+        }
+    },
+
+    fetchProduct: async(id)=>{
+        set({loading:true})
+        try{
+            const response = await axios.get(`${BASE_URL}/api/products/${id}`)
+            set({
+                currentProduct: response.data.data, 
+                formData: response.data.data,
+                error: null,
+            })
+        }catch(err){
+            console.log("Error fetching product", err)
+            set({error: "Something went wrong", currentProduct: null})
+            toast.error("Something went wrong")
+        }finally{
+            set({loading:false})
+        }
     }
 
 }))
